@@ -8,7 +8,7 @@ interface HeroSectionProps {
 
 export const HeroSection = ({ searchQuery, onSearchChange }: HeroSectionProps) => {
   return (
-    <section className="relative h-screen w-full flex flex-col items-center justify-center overflow-hidden">
+    <section className="relative h-[70vh] min-h-[500px] w-full flex flex-col items-center justify-center overflow-hidden">
       {/* Background Image */}
       <div 
         className="absolute inset-0 bg-cover bg-center bg-no-repeat"
@@ -18,8 +18,11 @@ export const HeroSection = ({ searchQuery, onSearchChange }: HeroSectionProps) =
       {/* Overlay */}
       <div className="absolute inset-0 bg-background/30" />
       
+      {/* Bottom Gradient Fade */}
+      <div className="absolute bottom-0 left-0 right-0 h-40 bg-gradient-to-t from-background to-transparent" />
+      
       {/* Content */}
-      <div className="relative z-10 flex flex-col items-center px-4 w-full max-w-3xl">
+      <div className="relative z-10 flex flex-col items-center px-4 w-full max-w-3xl -mt-20">
         {/* Title */}
         <h1 className="text-3xl md:text-5xl font-bold text-foreground mb-8 text-center">
           有什么新的故事灵感?
@@ -37,13 +40,6 @@ export const HeroSection = ({ searchQuery, onSearchChange }: HeroSectionProps) =
           <button className="absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-muted-foreground/20 hover:bg-muted-foreground/30 flex items-center justify-center transition-colors">
             <ArrowUp className="w-5 h-5 text-foreground" />
           </button>
-        </div>
-      </div>
-      
-      {/* Scroll Indicator */}
-      <div className="absolute bottom-8 left-1/2 -translate-x-1/2 animate-bounce">
-        <div className="w-6 h-10 rounded-full border-2 border-foreground/50 flex items-start justify-center p-2">
-          <div className="w-1 h-2 bg-foreground/50 rounded-full" />
         </div>
       </div>
     </section>
