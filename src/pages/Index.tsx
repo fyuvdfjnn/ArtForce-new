@@ -25,9 +25,9 @@ const Index = () => {
       {/* Hero Section with Fullscreen Background */}
       <HeroSection searchQuery={searchQuery} onSearchChange={setSearchQuery} />
       
-      <main className="container mx-auto px-4 py-6">
+      <main className="relative z-10 container mx-auto px-4 -mt-16 pb-12">
         {/* Category Tabs */}
-        <div className="mb-8">
+        <div className="mb-6">
           <CategoryTabs 
             activeCategory={activeCategory} 
             onCategoryChange={setActiveCategory} 
