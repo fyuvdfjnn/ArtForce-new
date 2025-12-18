@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react';
-import { GalleryHeader } from '@/components/gallery/GalleryHeader';
+import { HeroSection } from '@/components/gallery/HeroSection';
 import { CategoryTabs } from '@/components/gallery/CategoryTabs';
 import { MasonryGrid } from '@/components/gallery/MasonryGrid';
 import { artworks } from '@/data/artworks';
@@ -22,7 +22,8 @@ const Index = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <GalleryHeader searchQuery={searchQuery} onSearchChange={setSearchQuery} />
+      {/* Hero Section with Fullscreen Background */}
+      <HeroSection searchQuery={searchQuery} onSearchChange={setSearchQuery} />
       
       <main className="container mx-auto px-4 py-6">
         {/* Category Tabs */}
