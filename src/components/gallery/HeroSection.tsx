@@ -44,7 +44,9 @@ export const HeroSection = () => {
         loop
         muted
         playsInline
+        webkit-playsinline="true"
         className="absolute inset-0 w-full h-full object-cover"
+        style={{ minWidth: '100%', minHeight: '100%' }}
       >
         <source src="/videos/hero-background.mp4" type="video/mp4" />
       </video>
