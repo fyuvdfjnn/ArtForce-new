@@ -68,7 +68,7 @@ export const HeroSection = ({ searchQuery, onSearchChange }: HeroSectionProps) =
         </h1>
         
         {/* Subtitle */}
-        <p className="text-lg md:text-2xl text-muted-foreground mb-10 text-center">
+        <p className="text-lg md:text-2xl text-white/70 mb-10 text-center">
           一个人+ArtForce=一个专业漫剧/短剧团队
         </p>
         
@@ -87,7 +87,7 @@ export const HeroSection = ({ searchQuery, onSearchChange }: HeroSectionProps) =
         </div>
         
         {/* CTA Button */}
-        <button className="mt-8 px-8 py-3 rounded-full border-2 border-white text-white hover:bg-white/10 transition-all hover:scale-105">
+        <button className="mt-8 px-8 py-3 rounded-full border-2 border-white text-white font-semibold hover:bg-white/10 transition-all hover:scale-105">
           开启创作
         </button>
       </div>
