@@ -38,7 +38,7 @@ export const HeroSection = ({ searchQuery, onSearchChange }: HeroSectionProps) =
           <a href="#" className="text-sm text-white/70 hover:text-white transition-colors">开发者平台</a>
           <a href="#" className="text-sm text-white/70 hover:text-white transition-colors">关于我们</a>
         </div>
-        <button className="px-5 py-2 rounded-full border border-white/80 text-sm text-white hover:bg-white/10 hover:border-white transition-all duration-200">
+        <button className="px-4 py-1.5 rounded-full border-2 border-white/90 text-xs text-white hover:bg-white/10 hover:border-white transition-all duration-200">
           立即体验
         </button>
       </nav>
