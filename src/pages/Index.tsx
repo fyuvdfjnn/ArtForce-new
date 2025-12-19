@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { HeroSection } from '@/components/gallery/HeroSection';
 import { CategoryTabs } from '@/components/gallery/CategoryTabs';
 import { MasonryGrid } from '@/components/gallery/MasonryGrid';
@@ -6,38 +6,32 @@ import { ScrollReveal } from '@/components/gallery/ScrollReveal';
 import { artworks } from '@/data/artworks';
 
 const Index = () => {
-  const [searchQuery, setSearchQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState('all');
 
   const filteredArtworks = useMemo(() => {
     return artworks.filter((artwork) => {
-      const matchesCategory = activeCategory === 'all' || artwork.category === activeCategory;
-      const matchesSearch = searchQuery === '' || 
-        artwork.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        artwork.author.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        artwork.tags.some(tag => tag.toLowerCase().includes(searchQuery.toLowerCase()));
-      
-      return matchesCategory && matchesSearch;
+      const matchesCategory =
+        activeCategory === 'all' || artwork.category === activeCategory;
+      return matchesCategory;
     });
-  }, [searchQuery, activeCategory]);
+  }, [activeCategory]);
 
   return (
     <div className="min-h-screen bg-background">
       {/* Hero Section - Full Screen */}
-      <HeroSection searchQuery={searchQuery} onSearchChange={setSearchQuery} />
-      
+      <HeroSection />
+
       {/* Main Content */}
       <main className="relative z-10 container mx-auto px-4 py-16">
         {/* Category Tabs */}
         <ScrollReveal delay={0}>
           <div className="mb-8">
-            <CategoryTabs 
-              activeCategory={activeCategory} 
-              onCategoryChange={setActiveCategory} 
+            <CategoryTabs
+              activeCategory={activeCategory}
+              onCategoryChange={setActiveCategory}
             />
           </div>
         </ScrollReveal>
-
 
         {/* Masonry Grid */}
         <ScrollReveal delay={200}>
@@ -49,7 +43,7 @@ const Index = () => {
                 <span className="text-4xl">🎨</span>
               </div>
               <h3 className="text-lg font-medium mb-2">暂无作品</h3>
-              <p className="text-muted-foreground">尝试更换分类或搜索关键词</p>
+              <p className="text-muted-foreground">尝试更换分类</p>
             </div>
           )}
         </ScrollReveal>
@@ -59,3 +53,4 @@ const Index = () => {
 };
 
 export default Index;
+
