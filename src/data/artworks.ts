@@ -183,4 +183,18 @@ export const artworks: Artwork[] = [
     tags: ['动漫', '风景', '场景'],
     aspectRatio: 1.5,
   },
+  {
+    id: '13',
+    title: '武士风云',
+    author: '东方画师',
+    avatar: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=100&h=100&fit=crop',
+    imageUrl: '/images/video-thumbnail-4.png',
+    type: 'video',
+    videoUrl: '/videos/artwork-4.mp4',
+    likes: 6234,
+    views: 32156,
+    category: 'anime',
+    tags: ['武士', '古风', '动漫'],
+    aspectRatio: 1.2,
+  },
 ];
