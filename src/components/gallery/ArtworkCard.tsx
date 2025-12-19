@@ -49,7 +49,7 @@ export const ArtworkCard = ({ artwork, index }: ArtworkCardProps) => {
   return (
     <div
       className={cn(
-        'group relative overflow-hidden rounded-lg glass-card cursor-pointer',
+        'group relative overflow-hidden glass-card cursor-pointer',
         'transform transition-all duration-300 ease-out',
         'hover:scale-[1.02] hover:glow-purple',
         'opacity-0 animate-fade-in'
