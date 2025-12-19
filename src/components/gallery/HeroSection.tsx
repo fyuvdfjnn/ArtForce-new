@@ -12,7 +12,7 @@ export const HeroSection = ({ searchQuery, onSearchChange }: HeroSectionProps) =
       {/* Fixed Navigation */}
       <nav className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-8 py-4">
         <div className="flex items-center gap-2">
-          <img src={logo} alt="ArtForce Logo" className="w-8 h-8 object-contain" />
+          <img src={logo} alt="ArtForce Logo" className="w-8 h-8 object-contain mix-blend-screen" />
           <span className="text-lg font-semibold text-white">ArtForce</span>
         </div>
         <div className="hidden md:flex items-center gap-8">
