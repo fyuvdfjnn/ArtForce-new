@@ -56,13 +56,13 @@ export const HeroSection = () => {
       <div className="relative z-10 flex flex-col items-center px-4 w-full max-w-4xl">
         {/* Main Title */}
         <h1 className="font-bold text-foreground mb-10 text-center leading-tight">
-          <span className="block text-4xl md:text-6xl lg:text-8xl tracking-tight drop-shadow-2xl">
+          <span className="block text-2xl md:text-4xl lg:text-5xl tracking-tight drop-shadow-2xl">
             一个人+
             <span className="bg-gradient-to-r from-blue-400 via-cyan-400 to-blue-500 bg-clip-text text-transparent animate-pulse">
               ArtForce
             </span>
           </span>
-          <span className="block text-lg md:text-xl lg:text-2xl mt-6 font-normal text-white tracking-widest uppercase">
+          <span className="block text-2xl md:text-3xl lg:text-4xl mt-6 font-semibold text-white tracking-wide">
             =一个专业漫剧/短剧团队
           </span>
         </h1>
