@@ -6,7 +6,7 @@ interface HeroSectionProps {
 
 export const HeroSection = ({ searchQuery, onSearchChange }: HeroSectionProps) => {
   return (
-    <section className="relative h-[120vh] min-h-[800px] w-full flex flex-col items-center justify-center overflow-hidden">
+    <section className="relative h-[110vh] min-h-[800px] w-full flex flex-col items-center justify-center overflow-hidden">
       {/* Fixed Navigation */}
       <nav className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-8 py-4">
         <div className="flex items-center gap-2">
