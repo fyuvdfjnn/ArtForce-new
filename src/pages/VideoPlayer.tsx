@@ -38,7 +38,7 @@ const VideoPlayer = () => {
           <Button 
             variant="ghost" 
             size="icon" 
-            onClick={() => navigate(-1)}
+            onClick={() => navigate('/')}
             className="mr-4"
           >
             <ArrowLeft className="w-5 h-5" />
