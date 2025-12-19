@@ -12,7 +12,8 @@ export const HeroSection = ({ searchQuery, onSearchChange }: HeroSectionProps) =
 
   useEffect(() => {
     const handleScroll = () => {
-      setScrolled(window.scrollY > 50);
+      // 当滚动超过视口高度的70%时（大约能看到滚动指引时）才变色
+      setScrolled(window.scrollY > window.innerHeight * 0.7);
     };
 
     window.addEventListener('scroll', handleScroll);
