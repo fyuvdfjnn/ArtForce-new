@@ -87,7 +87,7 @@ export const HeroSection = ({ searchQuery, onSearchChange }: HeroSectionProps) =
         </div>
         
         {/* CTA Button */}
-        <button className="mt-8 px-8 py-3 rounded-full border border-border/50 text-foreground hover:bg-muted/30 transition-all hover:scale-105">
+        <button className="mt-8 px-8 py-3 rounded-full border-2 border-white text-white hover:bg-white/10 transition-all hover:scale-105">
           开启创作
         </button>
       </div>
