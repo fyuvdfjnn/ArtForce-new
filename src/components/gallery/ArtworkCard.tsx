@@ -1,4 +1,5 @@
 import { useState, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Heart, Eye, Play } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { Artwork } from '@/data/artworks';
@@ -12,6 +13,13 @@ export const ArtworkCard = ({ artwork, index }: ArtworkCardProps) => {
   const [isHovered, setIsHovered] = useState(false);
   const [imageLoaded, setImageLoaded] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const navigate = useNavigate();
+
+  const handleClick = () => {
+    if (artwork.type === 'video') {
+      navigate(`/video/${artwork.id}`);
+    }
+  };
 
   const handleMouseEnter = () => {
     setIsHovered(true);
@@ -49,6 +57,7 @@ export const ArtworkCard = ({ artwork, index }: ArtworkCardProps) => {
       style={{ animationDelay: `${index * 50}ms` }}
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
+      onClick={handleClick}
     >
       {/* Image/Video Container */}
       <div className="relative overflow-hidden">
