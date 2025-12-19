@@ -11,7 +11,9 @@ interface ArtworkCardProps {
 export const ArtworkCard = ({ artwork, index }: ArtworkCardProps) => {
   const [isHovered, setIsHovered] = useState(false);
   const [imageLoaded, setImageLoaded] = useState(false);
+  const [videoThumbnail, setVideoThumbnail] = useState<string | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const thumbnailVideoRef = useRef<HTMLVideoElement>(null);
 
   const handleMouseEnter = () => {
     setIsHovered(true);
@@ -38,6 +40,23 @@ export const ArtworkCard = ({ artwork, index }: ArtworkCardProps) => {
     return num.toString();
   };
 
+  // Generate thumbnail from video
+  const generateThumbnail = () => {
+    if (thumbnailVideoRef.current && artwork.type === 'video' && artwork.videoUrl) {
+      const video = thumbnailVideoRef.current;
+      const canvas = document.createElement('canvas');
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      const ctx = canvas.getContext('2d');
+      if (ctx) {
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+        setVideoThumbnail(dataUrl);
+        setImageLoaded(true);
+      }
+    }
+  };
+
   return (
     <div
       className={cn(
@@ -50,6 +69,18 @@ export const ArtworkCard = ({ artwork, index }: ArtworkCardProps) => {
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
     >
+      {/* Hidden video for thumbnail generation */}
+      {artwork.type === 'video' && artwork.videoUrl && !videoThumbnail && (
+        <video
+          ref={thumbnailVideoRef}
+          src={artwork.videoUrl}
+          className="hidden"
+          muted
+          playsInline
+          onLoadedData={generateThumbnail}
+        />
+      )}
+
       {/* Image/Video Container */}
       <div className="relative overflow-hidden">
         {!imageLoaded && (
@@ -62,14 +93,14 @@ export const ArtworkCard = ({ artwork, index }: ArtworkCardProps) => {
         {artwork.type === 'video' ? (
           <>
             <img
-              src={artwork.imageUrl}
+              src={videoThumbnail || artwork.imageUrl}
               alt={artwork.title}
               className={cn(
                 'w-full object-cover transition-opacity duration-300',
                 isHovered ? 'opacity-0' : 'opacity-100'
               )}
               style={{ aspectRatio: `1/${artwork.aspectRatio}` }}
-              onLoad={() => setImageLoaded(true)}
+              onLoad={() => !videoThumbnail && setImageLoaded(true)}
             />
             <video
               ref={videoRef}
