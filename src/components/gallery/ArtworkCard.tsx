@@ -40,27 +40,33 @@ export const ArtworkCard = ({ artwork, index }: ArtworkCardProps) => {
     return num.toString();
   };
 
-  // Generate thumbnail from video at 0.5 second
-  const handleVideoLoaded = () => {
-    if (thumbnailVideoRef.current) {
-      thumbnailVideoRef.current.currentTime = 0.5;
-    }
-  };
-
+  // Generate thumbnail from video first frame
   const generateThumbnail = () => {
     if (thumbnailVideoRef.current && artwork.type === 'video' && artwork.videoUrl) {
       const video = thumbnailVideoRef.current;
-      const canvas = document.createElement('canvas');
-      canvas.width = video.videoWidth;
-      canvas.height = video.videoHeight;
-      const ctx = canvas.getContext('2d');
-      if (ctx && canvas.width > 0 && canvas.height > 0) {
-        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-        const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
-        setVideoThumbnail(dataUrl);
-        setImageLoaded(true);
+      // Wait for video to be ready
+      if (video.readyState >= 2 && video.videoWidth > 0 && video.videoHeight > 0) {
+        const canvas = document.createElement('canvas');
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+          ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+          if (dataUrl && dataUrl !== 'data:,') {
+            setVideoThumbnail(dataUrl);
+            setImageLoaded(true);
+          }
+        }
       }
     }
+  };
+
+  const handleCanPlay = () => {
+    // Use requestAnimationFrame to ensure video frame is painted
+    requestAnimationFrame(() => {
+      generateThumbnail();
+    });
   };
 
   return (
@@ -83,9 +89,8 @@ export const ArtworkCard = ({ artwork, index }: ArtworkCardProps) => {
           className="hidden"
           muted
           playsInline
-          crossOrigin="anonymous"
-          onLoadedData={handleVideoLoaded}
-          onSeeked={generateThumbnail}
+          preload="auto"
+          onCanPlay={handleCanPlay}
         />
       )}
 
