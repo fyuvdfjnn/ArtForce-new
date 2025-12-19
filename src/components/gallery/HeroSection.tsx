@@ -1,4 +1,6 @@
 import { ArrowUp } from 'lucide-react';
+import logo from '@/assets/logo.png';
+
 interface HeroSectionProps {
   searchQuery: string;
   onSearchChange: (query: string) => void;
@@ -10,9 +12,7 @@ export const HeroSection = ({ searchQuery, onSearchChange }: HeroSectionProps) =
       {/* Fixed Navigation */}
       <nav className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-8 py-4">
         <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center">
-            <span className="text-white font-bold">AI</span>
-          </div>
+          <img src={logo} alt="ArtForce Logo" className="w-8 h-8 object-contain" />
           <span className="text-lg font-semibold text-white">ArtForce</span>
         </div>
         <div className="hidden md:flex items-center gap-8">
