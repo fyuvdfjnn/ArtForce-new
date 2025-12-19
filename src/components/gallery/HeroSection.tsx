@@ -81,8 +81,8 @@ export const HeroSection = ({ searchQuery, onSearchChange }: HeroSectionProps) =
             placeholder="输入你的灵感，AI会自动为你策划内容生成视频"
             className="w-full h-14 px-6 pr-14 rounded-full bg-muted/60 backdrop-blur-md text-foreground placeholder:text-muted-foreground border border-border/30 focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary/50 transition-all"
           />
-          <button className="absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-primary/80 hover:bg-primary flex items-center justify-center transition-colors">
-            <ArrowUp className="w-5 h-5 text-primary-foreground" />
+          <button className="absolute right-2 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-white/10 backdrop-blur-md border border-white/30 hover:bg-white/20 flex items-center justify-center transition-colors">
+            <ArrowUp className="w-5 h-5 text-white" />
           </button>
         </div>
         
