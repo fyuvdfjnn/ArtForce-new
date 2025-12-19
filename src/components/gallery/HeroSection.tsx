@@ -62,7 +62,7 @@ export const HeroSection = () => {
               ArtForce
             </span>
           </span>
-          <span className="block text-lg md:text-xl lg:text-2xl mt-6 font-normal text-white/40 tracking-widest uppercase">
+          <span className="block text-lg md:text-xl lg:text-2xl mt-6 font-normal text-white tracking-widest uppercase">
             =一个专业漫剧/短剧团队
           </span>
         </h1>
