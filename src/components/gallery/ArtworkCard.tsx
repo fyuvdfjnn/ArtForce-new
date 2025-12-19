@@ -1,6 +1,6 @@
 import { useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Heart, Eye, Play } from 'lucide-react';
+import { Heart, Eye } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { Artwork } from '@/data/artworks';
 
@@ -49,9 +49,9 @@ export const ArtworkCard = ({ artwork, index }: ArtworkCardProps) => {
   return (
     <div
       className={cn(
-        'group relative overflow-hidden cursor-pointer rounded-sm',
+        'group relative overflow-hidden cursor-pointer',
         'transform transition-all duration-500 ease-out',
-        'hover:scale-[1.03] hover:shadow-2xl hover:shadow-primary/20',
+        'hover:shadow-2xl hover:shadow-primary/10',
         'opacity-0 animate-fade-in'
       )}
       style={{ 
@@ -77,8 +77,8 @@ export const ArtworkCard = ({ artwork, index }: ArtworkCardProps) => {
               src={artwork.imageUrl}
               alt={artwork.title}
               className={cn(
-                'w-full object-cover transition-opacity duration-300',
-                isHovered ? 'opacity-0' : 'opacity-100'
+                'w-full object-cover transition-all duration-500',
+                isHovered ? 'opacity-0 scale-105' : 'opacity-100 scale-100'
               )}
               style={{ aspectRatio: `1/${artwork.aspectRatio}` }}
               onLoad={() => setImageLoaded(true)}
@@ -87,22 +87,13 @@ export const ArtworkCard = ({ artwork, index }: ArtworkCardProps) => {
               ref={videoRef}
               src={artwork.videoUrl}
               className={cn(
-                'absolute inset-0 w-full h-full object-cover transition-opacity duration-300',
+                'absolute inset-0 w-full h-full object-cover transition-opacity duration-500',
                 isHovered ? 'opacity-100' : 'opacity-0'
               )}
               muted
               loop
               playsInline
             />
-            {/* Play Icon Overlay */}
-            <div className={cn(
-              'absolute inset-0 flex items-center justify-center transition-opacity duration-300',
-              isHovered ? 'opacity-0' : 'opacity-100'
-            )}>
-              <div className="w-16 h-16 rounded-full bg-background/30 backdrop-blur-sm flex items-center justify-center border border-foreground/10">
-                <Play className="w-8 h-8 fill-foreground text-foreground ml-1" />
-              </div>
-            </div>
           </>
         ) : (
           <img
@@ -110,7 +101,7 @@ export const ArtworkCard = ({ artwork, index }: ArtworkCardProps) => {
             alt={artwork.title}
             className={cn(
               'w-full object-cover transition-transform duration-500',
-              isHovered && 'scale-110'
+              isHovered && 'scale-105'
             )}
             style={{ aspectRatio: `1/${artwork.aspectRatio}` }}
             onLoad={() => setImageLoaded(true)}
@@ -120,40 +111,40 @@ export const ArtworkCard = ({ artwork, index }: ArtworkCardProps) => {
         {/* Hover Overlay */}
         <div
           className={cn(
-            'absolute inset-0 bg-gradient-to-t from-background/90 via-background/30 to-transparent',
+            'absolute inset-0 bg-gradient-to-t from-background/80 via-transparent to-transparent',
             'opacity-0 group-hover:opacity-100 transition-opacity duration-500'
           )}
         />
       </div>
 
       {/* Content */}
-      <div className="absolute bottom-0 left-0 right-0 p-5 transform translate-y-4 group-hover:translate-y-0 transition-all duration-500">
+      <div className="absolute bottom-0 left-0 right-0 p-4 transform translate-y-2 group-hover:translate-y-0 transition-all duration-400">
         {/* Author Info */}
         <div className={cn(
-          'flex items-center gap-3 mb-3 opacity-0 group-hover:opacity-100 transition-all duration-500 delay-100'
+          'flex items-center gap-2 mb-2 opacity-0 group-hover:opacity-100 transition-all duration-400'
         )}>
           <img
             src={artwork.avatar}
             alt={artwork.author}
-            className="w-8 h-8 rounded-full ring-2 ring-primary/50 object-cover"
+            className="w-7 h-7 rounded-full ring-2 ring-foreground/20 object-cover"
           />
-          <span className="text-sm font-medium text-foreground drop-shadow-lg">{artwork.author}</span>
+          <span className="text-sm font-medium text-foreground drop-shadow-md">{artwork.author}</span>
         </div>
 
         {/* Title */}
-        <h3 className="text-base font-bold text-foreground mb-3 line-clamp-1 drop-shadow-lg opacity-0 group-hover:opacity-100 transition-all duration-500 delay-150">
+        <h3 className="text-sm font-semibold text-foreground mb-2 line-clamp-1 drop-shadow-md opacity-0 group-hover:opacity-100 transition-all duration-400 delay-75">
           {artwork.title}
         </h3>
 
         {/* Stats */}
-        <div className="flex items-center gap-5 text-foreground/80 opacity-0 group-hover:opacity-100 transition-all duration-500 delay-200">
-          <div className="flex items-center gap-1.5">
-            <Heart className="w-4 h-4" />
-            <span className="text-sm font-medium">{formatNumber(artwork.likes)}</span>
+        <div className="flex items-center gap-4 text-foreground/70 opacity-0 group-hover:opacity-100 transition-all duration-400 delay-100">
+          <div className="flex items-center gap-1">
+            <Heart className="w-3.5 h-3.5" />
+            <span className="text-xs font-medium">{formatNumber(artwork.likes)}</span>
           </div>
-          <div className="flex items-center gap-1.5">
-            <Eye className="w-4 h-4" />
-            <span className="text-sm font-medium">{formatNumber(artwork.views)}</span>
+          <div className="flex items-center gap-1">
+            <Eye className="w-3.5 h-3.5" />
+            <span className="text-xs font-medium">{formatNumber(artwork.views)}</span>
           </div>
         </div>
       </div>
