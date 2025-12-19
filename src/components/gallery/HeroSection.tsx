@@ -64,8 +64,10 @@ export const HeroSection = ({ searchQuery, onSearchChange }: HeroSectionProps) =
       <div className="relative z-10 flex flex-col items-center px-4 w-full max-w-4xl">
         {/* Main Title */}
         <h1 className="font-bold text-foreground mb-10 text-center leading-tight">
-          <span className="block text-4xl md:text-6xl lg:text-7xl">一个人+ArtForce</span>
-          <span className="block text-2xl md:text-4xl lg:text-5xl mt-2">=一个专业漫剧/短剧团队</span>
+          <span className="block text-4xl md:text-6xl lg:text-7xl">
+            一个人+<span className="text-primary">ArtForce</span>
+          </span>
+          <span className="block text-2xl md:text-4xl lg:text-5xl mt-2 font-normal text-white/70">=一个专业漫剧/短剧团队</span>
         </h1>
         
         {/* Search Box */}
