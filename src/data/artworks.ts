@@ -26,15 +26,16 @@ export const categories = [
 export const artworks: Artwork[] = [
   {
     id: '1',
-    title: '赛博朋克都市',
+    title: '精选视频作品',
     author: 'AI艺术家',
     avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&h=100&fit=crop',
     imageUrl: 'https://images.unsplash.com/photo-1515630771457-09367d0ae038?w=600&h=900&fit=crop',
-    type: 'image',
+    type: 'video',
+    videoUrl: '/videos/artwork-1.mp4',
     likes: 2847,
     views: 15420,
     category: 'scifi',
-    tags: ['赛博朋克', '城市', '霓虹'],
+    tags: ['视频', '精选', '创作'],
     aspectRatio: 1.5,
   },
   {
