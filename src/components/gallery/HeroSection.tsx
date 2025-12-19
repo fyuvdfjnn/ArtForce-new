@@ -1,3 +1,4 @@
+import { useState, useEffect } from 'react';
 import { ArrowUp } from 'lucide-react';
 import logo from '@/assets/logo.png';
 
@@ -7,10 +8,27 @@ interface HeroSectionProps {
 }
 
 export const HeroSection = ({ searchQuery, onSearchChange }: HeroSectionProps) => {
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 50);
+    };
+
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
   return (
     <section className="relative h-[115vh] min-h-[800px] w-full flex flex-col items-center justify-center overflow-hidden">
       {/* Fixed Navigation */}
-      <nav className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-8 py-4">
+      <nav 
+        className={`fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-8 py-4 transition-all duration-300 ${
+          scrolled 
+            ? 'bg-background/80 backdrop-blur-md border-b border-border/20' 
+            : 'bg-transparent'
+        }`}
+      >
         <div className="flex items-center gap-2">
           <img src={logo} alt="ArtForce Logo" className="w-8 h-8 object-contain mix-blend-screen" />
           <span className="text-lg font-semibold text-white">ArtForce</span>
@@ -20,7 +38,7 @@ export const HeroSection = ({ searchQuery, onSearchChange }: HeroSectionProps) =
           <a href="#" className="text-sm text-white/70 hover:text-white transition-colors">开发者平台</a>
           <a href="#" className="text-sm text-white/70 hover:text-white transition-colors">关于我们</a>
         </div>
-        <button className="px-4 py-2 rounded-full border border-white/50 text-sm text-white hover:bg-white/10 transition-colors">
+        <button className="px-5 py-2 rounded-full border border-white/80 text-sm text-white hover:bg-white/10 hover:border-white transition-all duration-200">
           立即体验
         </button>
       </nav>
