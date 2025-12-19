@@ -10,7 +10,7 @@ const Index = () => {
       <HeroSection />
 
       {/* Main Content */}
-      <main className="relative z-10 container mx-auto px-4 py-16">
+      <main className="relative z-10 container mx-auto px-4 py-6">
         {/* Masonry Grid */}
         <ScrollReveal delay={200}>
           {artworks.length > 0 ? (
