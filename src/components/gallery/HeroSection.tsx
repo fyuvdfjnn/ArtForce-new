@@ -50,7 +50,7 @@ export const HeroSection = ({ searchQuery, onSearchChange }: HeroSectionProps) =
         
         {/* Subtitle */}
         <p className="text-lg md:text-2xl text-muted-foreground mb-10 text-center">
-          全新引擎、全能指令、全面掌控
+          一个人+ArtForce=一个专业漫剧/短剧团队
         </p>
         
         {/* Search Box */}
