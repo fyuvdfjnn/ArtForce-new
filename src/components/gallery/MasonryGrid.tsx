@@ -9,7 +9,7 @@ interface MasonryGridProps {
 export const MasonryGrid = ({ artworks }: MasonryGridProps) => {
   // Distribute artworks into columns for masonry effect
   const columns = useMemo(() => {
-    const columnCount = 4;
+    const columnCount = 2;
     const cols: Artwork[][] = Array.from({ length: columnCount }, () => []);
     const colHeights = new Array(columnCount).fill(0);
 
@@ -24,7 +24,7 @@ export const MasonryGrid = ({ artworks }: MasonryGridProps) => {
   }, [artworks]);
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-4xl mx-auto">
       {columns.map((column, colIndex) => (
         <div key={colIndex} className="flex flex-col gap-4">
           {column.map((artwork, index) => (
