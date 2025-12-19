@@ -80,4 +80,18 @@ export const artworks: Artwork[] = [
     tags: ['武士', '古风', '动漫'],
     aspectRatio: 0.56,
   },
+  {
+    id: '5',
+    title: '山水云雾',
+    author: '国风画师',
+    avatar: 'https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&h=100&fit=crop',
+    imageUrl: '/images/video-thumbnail-5.png',
+    type: 'video',
+    videoUrl: '/videos/artwork-5.mp4',
+    likes: 4521,
+    views: 23456,
+    category: 'landscape',
+    tags: ['山水', '风景', '意境'],
+    aspectRatio: 0.56,
+  },
 ];
