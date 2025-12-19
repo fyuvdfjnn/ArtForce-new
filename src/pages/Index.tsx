@@ -1,16 +1,29 @@
+import { useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import { HeroSection } from '@/components/gallery/HeroSection';
 import { MasonryGrid } from '@/components/gallery/MasonryGrid';
 import { ScrollReveal } from '@/components/gallery/ScrollReveal';
 import { artworks } from '@/data/artworks';
 
 const Index = () => {
+  const location = useLocation();
+
+  useEffect(() => {
+    if (location.hash === '#gallery') {
+      const galleryElement = document.getElementById('gallery');
+      if (galleryElement) {
+        galleryElement.scrollIntoView({ behavior: 'instant' });
+      }
+    }
+  }, [location]);
+
   return (
     <div className="min-h-screen bg-background">
       {/* Hero Section - Full Screen */}
       <HeroSection />
 
       {/* Main Content */}
-      <main className="relative z-10 container mx-auto px-6 lg:px-12 py-12">
+      <main id="gallery" className="relative z-10 container mx-auto px-6 lg:px-12 py-12">
         {/* Masonry Grid */}
         <ScrollReveal delay={200}>
           {artworks.length > 0 ? (

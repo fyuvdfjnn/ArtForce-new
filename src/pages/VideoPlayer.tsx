@@ -14,7 +14,7 @@ const VideoPlayer = () => {
       <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="text-center">
           <h1 className="text-2xl font-bold text-foreground mb-4">视频不存在</h1>
-          <Button onClick={() => navigate('/')}>返回首页</Button>
+          <Button onClick={() => navigate('/#gallery')}>返回首页</Button>
         </div>
       </div>
     );
@@ -38,7 +38,7 @@ const VideoPlayer = () => {
           <Button 
             variant="ghost" 
             size="icon" 
-            onClick={() => navigate('/')}
+            onClick={() => navigate('/#gallery')}
             className="mr-4"
           >
             <ArrowLeft className="w-5 h-5" />
