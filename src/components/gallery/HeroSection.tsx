@@ -36,8 +36,7 @@ export const HeroSection = ({ searchQuery, onSearchChange }: HeroSectionProps) =
         <source src="/videos/hero-background.mp4" type="video/mp4" />
       </video>
       
-      {/* Light Overlay */}
-      <div className="absolute inset-0 bg-background/10" />
+      {/* No Overlay - Clear Video */}
       
       {/* Bottom Gradient Fade */}
       <div className="absolute bottom-0 left-0 right-0 h-60 bg-gradient-to-t from-background via-background/80 to-transparent" />
