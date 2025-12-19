@@ -68,7 +68,7 @@ export const HeroSection = () => {
         </h1>
 
         {/* CTA Button */}
-        <button className="mt-2 px-8 py-3 rounded-full border-2 border-white text-white font-semibold hover:bg-white/10 transition-all hover:scale-105">
+        <button className="mt-2 px-12 py-4 rounded-full border-2 border-white text-white text-lg font-semibold hover:bg-white/10 transition-all hover:scale-105">
           开启创作
         </button>
       </div>
