@@ -10,17 +10,17 @@ export const HeroSection = ({ searchQuery, onSearchChange }: HeroSectionProps) =
       {/* Fixed Navigation */}
       <nav className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-8 py-4">
         <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center">
-            <span className="text-primary font-bold">AI</span>
+          <div className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center">
+            <span className="text-white font-bold">AI</span>
           </div>
-          <span className="text-lg font-semibold text-foreground">创意工坊</span>
+          <span className="text-lg font-semibold text-white">创意工坊</span>
         </div>
         <div className="hidden md:flex items-center gap-8">
-          <a href="#" className="text-sm text-muted-foreground hover:text-foreground transition-colors">创作工具</a>
-          <a href="#" className="text-sm text-muted-foreground hover:text-foreground transition-colors">开发者平台</a>
-          <a href="#" className="text-sm text-muted-foreground hover:text-foreground transition-colors">关于我们</a>
+          <a href="#" className="text-sm text-white/70 hover:text-white transition-colors">创作工具</a>
+          <a href="#" className="text-sm text-white/70 hover:text-white transition-colors">开发者平台</a>
+          <a href="#" className="text-sm text-white/70 hover:text-white transition-colors">关于我们</a>
         </div>
-        <button className="px-4 py-2 rounded-full border border-border text-sm text-foreground hover:bg-muted transition-colors">
+        <button className="px-4 py-2 rounded-full border border-white/50 text-sm text-white hover:bg-white/10 transition-colors">
           立即体验
         </button>
       </nav>
