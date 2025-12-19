@@ -29,7 +29,7 @@ export const artworks: Artwork[] = [
     title: '精选视频作品',
     author: 'AI艺术家',
     avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&h=100&fit=crop',
-    imageUrl: 'https://images.unsplash.com/photo-1515630771457-09367d0ae038?w=600&h=900&fit=crop',
+    imageUrl: '/images/video-thumbnail-1.png',
     type: 'video',
     videoUrl: '/videos/artwork-1.mp4',
     likes: 2847,
