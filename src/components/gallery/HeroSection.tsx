@@ -13,7 +13,7 @@ export const HeroSection = ({ searchQuery, onSearchChange }: HeroSectionProps) =
           <div className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center">
             <span className="text-white font-bold">AI</span>
           </div>
-          <span className="text-lg font-semibold text-white">创意工坊</span>
+          <span className="text-lg font-semibold text-white">ArtForce</span>
         </div>
         <div className="hidden md:flex items-center gap-8">
           <a href="#" className="text-sm text-white/70 hover:text-white transition-colors">创作工具</a>
