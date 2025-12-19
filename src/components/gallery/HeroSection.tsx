@@ -1,6 +1,4 @@
 import { ArrowUp } from 'lucide-react';
-import heroBackground from '@/assets/hero-background.jpg';
-
 interface HeroSectionProps {
   searchQuery: string;
   onSearchChange: (query: string) => void;
@@ -27,11 +25,16 @@ export const HeroSection = ({ searchQuery, onSearchChange }: HeroSectionProps) =
         </button>
       </nav>
 
-      {/* Background Image (placeholder for video) */}
-      <div 
-        className="absolute inset-0 bg-cover bg-center bg-no-repeat"
-        style={{ backgroundImage: `url(${heroBackground})` }}
-      />
+      {/* Background Video */}
+      <video
+        autoPlay
+        loop
+        muted
+        playsInline
+        className="absolute inset-0 w-full h-full object-cover"
+      >
+        <source src="/videos/hero-background.mp4" type="video/mp4" />
+      </video>
       
       {/* Dark Overlay */}
       <div className="absolute inset-0 bg-background/40" />
