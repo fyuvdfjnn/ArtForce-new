@@ -38,14 +38,6 @@ const Index = () => {
           </div>
         </ScrollReveal>
 
-        {/* Results Count */}
-        <ScrollReveal delay={100}>
-          <div className="mb-8">
-            <p className="text-sm text-muted-foreground">
-              共 <span className="text-foreground font-medium">{filteredArtworks.length}</span> 个作品
-            </p>
-          </div>
-        </ScrollReveal>
 
         {/* Masonry Grid */}
         <ScrollReveal delay={200}>
