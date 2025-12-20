@@ -18,11 +18,10 @@ export const HeroSection = () => {
     <section className="relative h-[115vh] min-h-[800px] w-full flex flex-col items-center justify-center overflow-hidden">
       {/* Fixed Navigation */}
       <nav
-        className={`fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-8 md:px-24 lg:px-32 py-5 transition-all duration-300 ${
-          scrolled
+        className={`fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-8 md:px-24 lg:px-32 py-5 transition-all duration-300 ${scrolled
             ? 'bg-background/80 backdrop-blur-md border-b border-border/20'
             : 'bg-transparent'
-        }`}
+          }`}
       >
         <div className="flex items-center gap-2">
           <img
@@ -33,7 +32,10 @@ export const HeroSection = () => {
           <span className="text-lg font-semibold text-white">ArtForce</span>
         </div>
 
-        <button className="px-6 py-2 rounded-full bg-white/10 backdrop-blur-md border border-white/30 text-sm font-medium text-white hover:bg-white/20 transition-all duration-200">
+        <button
+          onClick={() => window.location.href = 'https://art2.easystarcloud.com.cn'}
+          className="px-6 py-2 rounded-full bg-white/10 backdrop-blur-md border border-white/30 text-sm font-medium text-white hover:bg-white/20 transition-all duration-200"
+        >
           立即体验
         </button>
       </nav>
@@ -68,7 +70,10 @@ export const HeroSection = () => {
         </h1>
 
         {/* CTA Button */}
-        <button className="mt-2 px-12 py-4 rounded-full border-2 border-white text-white text-lg font-semibold hover:bg-white/10 transition-all hover:scale-105">
+        <button
+          onClick={() => window.location.href = 'https://art2.easystarcloud.com.cn'}
+          className="mt-2 px-12 py-4 rounded-full border-2 border-white text-white text-lg font-semibold hover:bg-white/10 transition-all hover:scale-105"
+        >
           开启创作
         </button>
       </div>
