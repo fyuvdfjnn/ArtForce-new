@@ -9,12 +9,22 @@ import { StoryboardCard } from "@/components/workspace/StoryboardCard"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Wand2, Loader2 } from "lucide-react"
 import { generateImage } from "@/lib/api/image"
+import { VideoEditorModal } from "@/components/video-editor"
+import { useVideoEditorStore } from "@/store/useVideoEditorStore"
 
 export function WorkspacePanel() {
     const { subjects, scenes, storyboards, updateStoryboard } = useAppStore()
+    const { openEditor, initFromStoryboards } = useVideoEditorStore()
     const [generatingScenes, setGeneratingScenes] = React.useState<string[]>([])
 
+    const handleOpenVideoEditor = () => {
+        // 将storyboards数据初始化到视频编辑器
+        initFromStoryboards(storyboards)
+        openEditor()
+    }
+
     const handleBatchGenerate = async (sceneId: string) => {
+
         const sceneStoryboards = storyboards.filter(sb => sb.sceneId === sceneId)
         if (sceneStoryboards.length === 0 || generatingScenes.includes(sceneId)) return
 
@@ -50,7 +60,7 @@ export function WorkspacePanel() {
                     </TabsList>
 
                     <button
-                        onClick={() => alert('视频生成功能即将上线')}
+                        onClick={handleOpenVideoEditor}
                         className="group flex items-center gap-2 px-5 py-2 bg-black border border-cyan-400/50 rounded-full hover:border-cyan-400 hover:shadow-[0_0_15px_rgba(34,211,238,0.3)] transition-all active:scale-95"
                     >
                         <svg
@@ -181,6 +191,9 @@ export function WorkspacePanel() {
                     </ScrollArea>
                 </TabsContent>
             </Tabs>
+
+            {/* 视频编辑器模态框 */}
+            <VideoEditorModal />
         </div>
     )
 }
