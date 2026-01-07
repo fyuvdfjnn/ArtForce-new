@@ -17,6 +17,7 @@ export function ShotSettings() {
         try {
             updateShot(shot.id, { isGenerating: true })
 
+            // 1. 提交任务
             const response = await fetch('/api/video', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -30,10 +31,89 @@ export function ShotSettings() {
             const data = await response.json()
 
             if (data.url) {
+                // 如果后端直接返回了 URL (同步)
                 updateShot(shot.id, { videoUrl: data.url, isGenerating: false })
                 alert('视频生成成功！')
+                return
+            }
+
+            if (data.taskId) {
+                console.log('Video task submitted:', data.taskId)
+
+                // 2. 异步轮询
+                const checkStatus = async (): Promise<string | null> => {
+                    try {
+                        const statusRes = await fetch(`/api/video?taskId=${data.taskId}`)
+                        const statusData = await statusRes.json()
+
+                        console.log('Status check detail:', statusData)
+
+                        // 递归查找响应中的 URL 的辅助函数
+                        const findUrl = (obj: any): string | null => {
+                            if (!obj || typeof obj !== 'object') return null
+                            if (typeof obj.url === 'string' && (obj.url.startsWith('http') || obj.url.startsWith('https'))) return obj.url
+                            if (typeof obj.video_url === 'string') return obj.video_url
+
+                            for (const key in obj) {
+                                const result = findUrl(obj[key])
+                                if (result) return result
+                            }
+                            return null
+                        }
+
+                        // 检查状态 (Volcengine Ark v3 可能在 data.status 或 status)
+                        const status = (statusData.status || statusData.data?.status || '').toLowerCase()
+
+                        // 只要有 URL 且状态是成功的
+                        if (status === 'succeeded' || status === 'completed' || status === 'success' || status === 'done') {
+                            const foundUrl = findUrl(statusData)
+                            if (foundUrl) return foundUrl
+                        }
+
+                        if (status === 'failed' || status === 'error') {
+                            throw new Error(statusData.error || statusData.message || '生成失败')
+                        }
+
+                        return null
+                    } catch (e) {
+                        console.error('Check status error:', e)
+                        throw e
+                    }
+                }
+
+                // 每 4 秒查询一次，最多 90 次 (约 6 分钟)
+                let attempts = 0
+                const maxAttempts = 90
+
+                const poll = async () => {
+                    attempts++
+                    console.log(`Polling attempt ${attempts}/${maxAttempts}...`)
+
+                    if (attempts > maxAttempts) {
+                        updateShot(shot.id, { isGenerating: false })
+                        alert('生成超时（6分钟），任务可能仍在后台处理，请稍后刷新查看')
+                        return
+                    }
+
+                    try {
+                        const videoUrl = await checkStatus()
+                        if (videoUrl) {
+                            updateShot(shot.id, { videoUrl, isGenerating: false })
+                            alert('视频生成成功！')
+                        } else {
+                            // 继续轮询
+                            setTimeout(poll, 4000)
+                        }
+                    } catch (error) {
+                        updateShot(shot.id, { isGenerating: false })
+                        alert(`生成失败: ${error instanceof Error ? error.message : '未知错误'}`)
+                    }
+                }
+
+                // 首次等待 3 秒后开始轮询（给服务器时间处理）
+                setTimeout(poll, 3000)
             } else {
-                throw new Error(data.error || '生成失败')
+                throw new Error(data.error || '任务提交失败')
             }
         } catch (error) {
             console.error('Generation failed:', error)

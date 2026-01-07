@@ -56,18 +56,7 @@ export function FilmStrip() {
     }
 
     return (
-        <div className="h-[200px] bg-zinc-950 border-t border-zinc-800 flex flex-col shrink-0 z-20">
-            {/* 工具栏 */}
-            <div className="flex items-center justify-between px-6 py-2 border-b border-zinc-800/50">
-                <div className="flex items-center gap-4">
-                    <span className="text-xs font-medium text-zinc-500 uppercase tracking-wider">Story Board</span>
-
-                </div>
-
-                <div className="flex items-center gap-2">
-                    <span className="text-[10px] text-zinc-600">按住拖拽排序</span>
-                </div>
-            </div>
+        <div className="h-[140px] bg-zinc-950 flex flex-col shrink-0 z-20">
 
             {/* 胶片滚动区 - 使用 Reorder 实现拖拽 */}
             <div ref={stripRef} className="flex-1 overflow-x-auto overflow-y-hidden custom-scrollbar px-6 py-4">
@@ -126,12 +115,11 @@ function ShotCard({ shot, index, isActive, onSelect, onDelete, onDuplicate }: Sh
                 : 'border-zinc-800 hover:border-zinc-600 hover:scale-[1.02]'
                 }`}
             whileDrag={{
-                scale: 1.08,
-                boxShadow: "0 10px 30px rgba(0,0,0,0.5)",
+                scale: 1,
                 zIndex: 50
             }}
             layout
-            transition={{ type: "spring", stiffness: 300, damping: 30 }}
+            transition={{ duration: 0 }}
         >
             {/* 缩略图 */}
             {shot.imageUrl ? (

@@ -15,6 +15,13 @@ interface SubjectCardProps {
 export function SubjectCard({ subject }: SubjectCardProps) {
     const [isGenerating, setIsGenerating] = React.useState(false)
     const updateSubject = useAppStore((state) => state.updateSubject)
+    const setChatInput = useAppStore((state) => state.setChatInput)
+    const setChatMode = useAppStore((state) => state.setChatMode)
+
+    const handleEdit = () => {
+        setChatInput(subject.description)
+        setChatMode('image')
+    }
 
     const handleRegenerate = async () => {
         if (isGenerating) return
@@ -60,6 +67,7 @@ export function SubjectCard({ subject }: SubjectCardProps) {
                 <Button
                     variant="ghost"
                     size="icon"
+                    onClick={handleEdit}
                     className="h-9 w-9 bg-black/40 hover:bg-black/60 text-white rounded-full backdrop-blur-sm"
                     title="编辑"
                 >

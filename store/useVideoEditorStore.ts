@@ -20,6 +20,7 @@ export interface Shot {
 interface VideoEditorState {
     isOpen: boolean
     isPlaying: boolean
+    isPresentationMode: boolean
     currentShotIndex: number
     shots: Shot[]
 
@@ -36,16 +37,18 @@ interface VideoEditorState {
 
     // Utility
     initFromStoryboards: (storyboards: any[]) => void
+    togglePresentationMode: () => void
 }
 
 export const useVideoEditorStore = create<VideoEditorState>((set, get) => ({
     isOpen: false,
     isPlaying: false,
+    isPresentationMode: false,
     currentShotIndex: 0,
     shots: [],
 
-    openEditor: () => set({ isOpen: true, isPlaying: false, currentShotIndex: 0 }),
-    closeEditor: () => set({ isOpen: false, isPlaying: false }),
+    openEditor: () => set({ isOpen: true, isPlaying: false, isPresentationMode: false, currentShotIndex: 0 }),
+    closeEditor: () => set({ isOpen: false, isPlaying: false, isPresentationMode: false }),
 
     setPlaying: (playing) => set({ isPlaying: playing }),
     setCurrentShotIndex: (index) => set({ currentShotIndex: index }),
@@ -77,5 +80,7 @@ export const useVideoEditorStore = create<VideoEditorState>((set, get) => ({
         })).sort((a, b) => String(a.sequence).localeCompare(String(b.sequence)))
 
         set({ shots, currentShotIndex: 0 })
-    }
+    },
+
+    togglePresentationMode: () => set((state) => ({ isPresentationMode: !state.isPresentationMode }))
 }))

@@ -1,16 +1,44 @@
-"use client"
-
 import * as React from "react"
-import { Storyboard } from "@/store/useAppStore"
+import { Pencil, RefreshCw, Paintbrush, ZoomIn, Loader2 } from "lucide-react"
+import { Storyboard, useAppStore } from "@/store/useAppStore"
 import { Card } from "@/components/ui/card"
-import { ScrollArea } from "@/components/ui/scroll-area"
+import { Button } from "@/components/ui/button"
+import { generateImage } from "@/lib/api/image"
 
 interface StoryboardCardProps {
     storyboard: Storyboard
 }
 
 export function StoryboardCard({ storyboard }: StoryboardCardProps) {
+    const [isGenerating, setIsGenerating] = React.useState(false)
+    const updateStoryboard = useAppStore((state) => state.updateStoryboard)
+    const setChatInput = useAppStore((state) => state.setChatInput)
+    const setChatMode = useAppStore((state) => state.setChatMode)
     const hasImage = !!storyboard.imageUrl
+
+    const handleEdit = (e: React.MouseEvent) => {
+        e.stopPropagation()
+        const prompt = `${storyboard.visualDescription}${storyboard.composition ? `, ${storyboard.composition}` : ''}${storyboard.cameraMovement ? `, ${storyboard.cameraMovement}` : ''}`
+        setChatInput(prompt)
+        setChatMode('image')
+    }
+
+    const handleRegenerate = async (e: React.MouseEvent) => {
+        e.stopPropagation()
+        if (isGenerating) return
+        setIsGenerating(true)
+        try {
+            const prompt = `${storyboard.visualDescription}${storyboard.composition ? `, ${storyboard.composition}` : ''}${storyboard.cameraMovement ? `, ${storyboard.cameraMovement}` : ''}`
+            const result = await generateImage(prompt)
+            if (result.url) {
+                updateStoryboard(storyboard.id, { imageUrl: result.url })
+            }
+        } catch (error) {
+            console.error("Failed to regenerate storyboard image:", error)
+        } finally {
+            setIsGenerating(false)
+        }
+    }
 
     return (
         <Card className="group relative overflow-hidden rounded-xl border-0 bg-zinc-900 aspect-[2/3] shadow-none flex flex-col hover:ring-1 hover:ring-cyan-500/50 transition-all">
@@ -23,8 +51,56 @@ export function StoryboardCard({ storyboard }: StoryboardCardProps) {
                             alt={`分镜 ${storyboard.sequence}`}
                             className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                         />
-                        {/* Gradient Overlay */}
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-80" />
+                    </div>
+
+                    {/* Gradient Overlay */}
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-80" />
+
+                    {/* Edit Button - Top Right */}
+                    <div className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                        <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={handleEdit}
+                            className="h-9 w-9 bg-black/40 hover:bg-black/60 text-white rounded-full backdrop-blur-sm"
+                            title="编辑"
+                        >
+                            <Pencil className="size-4" />
+                        </Button>
+                    </div>
+
+                    {/* Action Buttons - Left Center */}
+                    <div className="absolute left-3 top-1/2 -translate-y-1/2 flex flex-col gap-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                        <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={handleRegenerate}
+                            disabled={isGenerating}
+                            className="h-8 w-8 bg-black/40 hover:bg-black/60 text-white rounded-full backdrop-blur-sm disabled:opacity-50"
+                            title="重新生成"
+                        >
+                            {isGenerating ? (
+                                <Loader2 className="size-3.5 animate-spin" />
+                            ) : (
+                                <RefreshCw className="size-3.5" />
+                            )}
+                        </Button>
+                        <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8 bg-black/40 hover:bg-black/60 text-white rounded-full backdrop-blur-sm"
+                            title="局部重绘"
+                        >
+                            <Paintbrush className="size-3.5" />
+                        </Button>
+                        <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8 bg-black/40 hover:bg-black/60 text-white rounded-full backdrop-blur-sm"
+                            title="高清放大"
+                        >
+                            <ZoomIn className="size-3.5" />
+                        </Button>
                     </div>
 
                     {/* Bottom bar - Pure Image Mode */}

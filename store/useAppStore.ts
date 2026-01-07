@@ -42,6 +42,8 @@ interface AppState {
     subjects: Subject[]
     scenes: Scene[]
     storyboards: Storyboard[]
+    chatInput: string
+    chatMode: 'chat' | 'image' // Added chat mode
     addMessage: (role: Role, content: string) => void
     addSubject: (subject: Subject) => void
     addSubjects: (subjects: Subject[]) => void
@@ -53,6 +55,8 @@ interface AppState {
     updateSubject: (id: string, updates: Partial<Subject>) => void
     updateScene: (id: string, updates: Partial<Scene>) => void
     updateStoryboard: (id: string, updates: Partial<Storyboard>) => void
+    setChatInput: (input: string) => void
+    setChatMode: (mode: 'chat' | 'image') => void
 }
 
 export const useAppStore = create<AppState>()(
@@ -69,6 +73,8 @@ export const useAppStore = create<AppState>()(
             subjects: [],
             scenes: [],
             storyboards: [],
+            chatInput: "",
+            chatMode: 'chat',
             addMessage: (role, content) => set((state) => ({
                 messages: [...state.messages, { id: Date.now().toString(), role, content, timestamp: Date.now() }]
             })),
@@ -119,6 +125,8 @@ export const useAppStore = create<AppState>()(
             updateStoryboard: (id, updates) => set((state) => ({
                 storyboards: state.storyboards.map((s) => (s.id === id ? { ...s, ...updates } : s))
             })),
+            setChatInput: (chatInput) => set({ chatInput }),
+            setChatMode: (chatMode) => set({ chatMode }),
         }),
         {
             name: 'artforce-storage',

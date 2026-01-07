@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { SendIcon, Loader2 } from "lucide-react"
+import { SendIcon, Loader2, Sparkles, MessageSquare, Pencil, RefreshCw, Paintbrush, ZoomIn, Check } from "lucide-react"
 import { useAppStore } from "@/store/useAppStore"
 import { Button } from "@/components/ui/button"
 import { ScrollArea } from "@/components/ui/scroll-area"
@@ -109,8 +109,7 @@ const SYSTEM_PROMPT = `你现在需要扮演「专业AI漫剧编剧助手」，�
 </分镜模块>`
 
 export function ChatPanel() {
-    const { messages, addMessage } = useAppStore()
-    const [input, setInput] = React.useState("")
+    const { messages, addMessage, chatInput: input, setChatInput: setInput, chatMode, setChatMode } = useAppStore()
     const [isLoading, setIsLoading] = React.useState(false)
     const scrollRef = React.useRef<HTMLDivElement>(null)
     const textareaRef = React.useRef<HTMLTextAreaElement>(null)
@@ -130,70 +129,86 @@ export function ChatPanel() {
         }
 
         try {
-            const apiMessages = buildMessageHistory(
-                [...messages.map(m => ({ role: m.role, content: m.content })), { role: 'user' as const, content: userMessage }],
-                SYSTEM_PROMPT
-            )
-
-            const response = await sendChatMessage(apiMessages)
-            addMessage('assistant', response.message)
-
-            // Parse response and update store
-            console.log('Parsing AI response...')
-            const parsedData = parseScriptResponse(response.message)
-            console.log('Parsed data:', parsedData)
-
-            const store = useAppStore.getState()
-
-            if (parsedData.subjects.length > 0) {
-                // Check current state before adding to see which ones already have images
-                const existingSubjects = store.subjects;
-                store.addSubjects(parsedData.subjects)
-
-                // Auto-generate images for subjects
-                parsedData.subjects.forEach(async (subject) => {
-                    // Rule: Skip if already exists with image
-                    const alreadyHasImage = existingSubjects.some(s => s.name === subject.name && s.imageUrl);
-                    if (alreadyHasImage) {
-                        console.log(`Skipping image generation for existing subject: ${subject.name}`)
-                        return;
+            if (chatMode === 'image') {
+                // Image Generation Mode
+                try {
+                    const result = await generateImage(userMessage)
+                    if (result.url) {
+                        addMessage('assistant', `![Generated Image](${result.url})`)
+                    } else {
+                        addMessage('assistant', '生成失败，请重试。')
                     }
+                } catch (error) {
+                    console.error('Image generation error:', error)
+                    addMessage('assistant', '图片生成发生错误。')
+                }
+            } else {
+                // Chat Mode
+                const apiMessages = buildMessageHistory(
+                    [...messages.map(m => ({ role: m.role, content: m.content })), { role: 'user' as const, content: userMessage }],
+                    SYSTEM_PROMPT
+                )
 
-                    try {
-                        const result = await generateImage(subject.description)
-                        if (result.url) {
-                            useAppStore.getState().updateSubject(subject.id, { imageUrl: result.url })
+                const response = await sendChatMessage(apiMessages)
+                addMessage('assistant', response.message)
+
+                // Parse response and update store
+                console.log('Parsing AI response...')
+                const parsedData = parseScriptResponse(response.message)
+                console.log('Parsed data:', parsedData)
+
+                const store = useAppStore.getState()
+
+                if (parsedData.subjects.length > 0) {
+                    // Check current state before adding to see which ones already have images
+                    const existingSubjects = store.subjects;
+                    store.addSubjects(parsedData.subjects)
+
+                    // Auto-generate images for subjects
+                    parsedData.subjects.forEach(async (subject) => {
+                        // Rule: Skip if already exists with image
+                        const alreadyHasImage = existingSubjects.some(s => s.name === subject.name && s.imageUrl);
+                        if (alreadyHasImage) {
+                            console.log(`Skipping image generation for existing subject: ${subject.name}`)
+                            return;
                         }
-                    } catch (err) {
-                        console.error(`Failed to auto-generate image for subject ${subject.id}:`, err)
-                    }
-                })
-            }
-            if (parsedData.scenes.length > 0) {
-                const existingScenes = store.scenes;
-                store.addScenes(parsedData.scenes)
 
-                // Auto-generate images for scenes
-                parsedData.scenes.forEach(async (scene) => {
-                    const alreadyHasImage = existingScenes.some(s => s.name === scene.name && s.imageUrl);
-                    if (alreadyHasImage) {
-                        console.log(`Skipping image generation for existing scene: ${scene.name}`)
-                        return;
-                    }
-
-                    try {
-                        const result = await generateImage(scene.description)
-                        if (result.url) {
-                            useAppStore.getState().updateScene(scene.id, { imageUrl: result.url })
+                        try {
+                            const result = await generateImage(subject.description)
+                            if (result.url) {
+                                useAppStore.getState().updateSubject(subject.id, { imageUrl: result.url })
+                            }
+                        } catch (err) {
+                            console.error(`Failed to auto-generate image for subject ${subject.id}:`, err)
                         }
-                    } catch (err) {
-                        console.error(`Failed to auto-generate image for scene ${scene.id}:`, err)
-                    }
-                })
-            }
-            if (parsedData.storyboards.length > 0) {
-                store.addStoryboards(parsedData.storyboards)
-                // Auto-generate images for storyboards is disabled as per user request
+                    })
+                }
+                if (parsedData.scenes.length > 0) {
+                    const existingScenes = store.scenes;
+                    store.addScenes(parsedData.scenes)
+
+                    // Auto-generate images for scenes
+                    parsedData.scenes.forEach(async (scene) => {
+                        const alreadyHasImage = existingScenes.some(s => s.name === scene.name && s.imageUrl);
+                        if (alreadyHasImage) {
+                            console.log(`Skipping image generation for existing scene: ${scene.name}`)
+                            return;
+                        }
+
+                        try {
+                            const result = await generateImage(scene.description)
+                            if (result.url) {
+                                useAppStore.getState().updateScene(scene.id, { imageUrl: result.url })
+                            }
+                        } catch (err) {
+                            console.error(`Failed to auto-generate image for scene ${scene.id}:`, err)
+                        }
+                    })
+                }
+                if (parsedData.storyboards.length > 0) {
+                    store.addStoryboards(parsedData.storyboards)
+                    // Auto-generate images for storyboards is disabled as per user request
+                }
             }
         } catch (error) {
             console.error('Chat error:', error)
@@ -226,8 +241,33 @@ export function ChatPanel() {
     return (
         <div className="flex h-full w-full flex-col bg-sidebar border-r overflow-hidden">
             {/* Header */}
-            <div className="shrink-0 border-b p-4 font-semibold">
-                AI 导演
+            <div className="shrink-0 border-b p-4 font-semibold flex items-center justify-between">
+                <span>AI 导演</span>
+
+                {/* Mode Toggle */}
+                <div className="flex items-center gap-1 bg-muted p-0.5 rounded-lg">
+                    <Button
+                        variant={chatMode === 'chat' ? 'secondary' : 'ghost'}
+                        size="sm"
+                        onClick={() => setChatMode('chat')}
+                        className={cn("h-7 px-2 text-xs", chatMode === 'chat' && "bg-background shadow-sm")}
+                    >
+                        <MessageSquare className="size-3.5 mr-1.5" />
+                        对话
+                    </Button>
+                    <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => setChatMode('image')}
+                        className={cn(
+                            "h-7 px-2 text-xs transition-all",
+                            chatMode === 'image' && "bg-cyan-500/10 border border-cyan-500/50 text-cyan-400 shadow-[0_0_10px_rgba(34,211,238,0.15)]"
+                        )}
+                    >
+                        <Sparkles className="size-3.5 mr-1.5" />
+                        生图
+                    </Button>
+                </div>
             </div>
 
             {/* Messages Area */}
@@ -246,16 +286,127 @@ export function ChatPanel() {
                                 msg.role === "user" ? "justify-end" : "justify-start"
                             )}
                         >
-                            <div
-                                className={cn(
-                                    "max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-relaxed break-words whitespace-pre-wrap",
-                                    msg.role === "user"
-                                        ? "bg-primary text-primary-foreground rounded-br-md"
-                                        : "bg-muted rounded-bl-md"
-                                )}
-                            >
-                                {msg.content}
-                            </div>
+                            {msg.content.startsWith('![Generated Image]') ? (
+                                // Special rendering for generated images
+                                <div className="max-w-[55%] flex flex-col gap-2">
+                                    <div className="group relative rounded-xl overflow-hidden bg-muted aspect-square">
+                                        {/* Image */}
+                                        <img
+                                            src={msg.content.match(/\((.*?)\)/)?.[1]}
+                                            alt="Generated"
+                                            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                                        />
+
+                                        {/* Gradient Overlay */}
+                                        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+
+                                        {/* Edit Button - Top Right */}
+                                        <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                                            <Button
+                                                variant="ghost"
+                                                size="icon"
+                                                onClick={() => {
+                                                    const imageUrl = msg.content.match(/\((.*?)\)/)?.[1]
+                                                    if (imageUrl) {
+                                                        setInput(imageUrl)
+                                                        setChatMode('image')
+                                                    }
+                                                }}
+                                                className="h-7 w-7 bg-black/40 hover:bg-black/60 text-white rounded-full backdrop-blur-sm"
+                                                title="编辑"
+                                            >
+                                                <Pencil className="size-3" />
+                                            </Button>
+                                        </div>
+
+                                        {/* Action Buttons - Left Center */}
+                                        <div className="absolute left-2 top-1/2 -translate-y-1/2 flex flex-col gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                                            <Button
+                                                variant="ghost"
+                                                size="icon"
+                                                onClick={() => setChatMode('image')}
+                                                className="h-6 w-6 bg-black/40 hover:bg-black/60 text-white rounded-full backdrop-blur-sm"
+                                                title="重新生成"
+                                            >
+                                                <RefreshCw className="size-3" />
+                                            </Button>
+                                            <Button
+                                                variant="ghost"
+                                                size="icon"
+                                                className="h-6 w-6 bg-black/40 hover:bg-black/60 text-white rounded-full backdrop-blur-sm"
+                                                title="局部重绘"
+                                            >
+                                                <Paintbrush className="size-3" />
+                                            </Button>
+                                            <Button
+                                                variant="ghost"
+                                                size="icon"
+                                                className="h-6 w-6 bg-black/40 hover:bg-black/60 text-white rounded-full backdrop-blur-sm"
+                                                title="高清放大"
+                                            >
+                                                <ZoomIn className="size-3" />
+                                            </Button>
+                                        </div>
+
+                                        {/* HD Badge - Bottom Right */}
+                                        <div className="absolute bottom-2 right-2 px-1.5 py-0.5 bg-black/60 text-white text-[10px] font-medium rounded backdrop-blur-sm">
+                                            HD
+                                        </div>
+                                    </div>
+
+                                    {/* Bottom Action Buttons */}
+                                    <div className="flex items-center gap-2">
+                                        <Button
+                                            variant="outline"
+                                            size="sm"
+                                            onClick={() => {
+                                                // Regenerate: switch to image mode to allow new generation
+                                                setChatMode('image')
+                                            }}
+                                            className="flex-1 h-8 text-xs font-medium border-zinc-700 hover:bg-zinc-800"
+                                        >
+                                            <RefreshCw className="size-3 mr-1.5" />
+                                            重新生成
+                                        </Button>
+                                        <Button
+                                            size="sm"
+                                            onClick={() => {
+                                                // Apply: Find the first subject/storyboard without image and update it
+                                                const imageUrl = msg.content.match(/\((.*?)\)/)?.[1]
+                                                if (!imageUrl) return
+
+                                                const store = useAppStore.getState()
+                                                // Try to find a subject without image
+                                                const emptySubject = store.subjects.find(s => !s.imageUrl)
+                                                if (emptySubject) {
+                                                    store.updateSubject(emptySubject.id, { imageUrl })
+                                                    return
+                                                }
+                                                // Try to find a storyboard without image
+                                                const emptyStoryboard = store.storyboards.find(sb => !sb.imageUrl)
+                                                if (emptyStoryboard) {
+                                                    store.updateStoryboard(emptyStoryboard.id, { imageUrl })
+                                                }
+                                            }}
+                                            className="flex-1 h-8 text-xs font-medium bg-cyan-500/10 border border-cyan-500/50 text-cyan-400 hover:bg-cyan-500/20 hover:border-cyan-400"
+                                        >
+                                            <Check className="size-3 mr-1.5" />
+                                            应用
+                                        </Button>
+                                    </div>
+                                </div>
+                            ) : (
+                                <div
+                                    className={cn(
+                                        "max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-relaxed break-words whitespace-pre-wrap",
+                                        msg.role === "user"
+                                            ? "bg-primary text-primary-foreground rounded-br-md"
+                                            : "bg-muted rounded-bl-md"
+                                    )}
+                                >
+                                    {msg.content}
+                                </div>
+                            )}
                         </div>
                     ))}
                     {isLoading && (
@@ -278,11 +429,11 @@ export function ChatPanel() {
                 <form onSubmit={handleSubmit} className="flex items-end gap-2">
                     <Textarea
                         ref={textareaRef}
-                        placeholder="输入消息... (Enter发送，Shift+Enter换行)"
+                        placeholder={chatMode === 'image' ? "输入提示词，直接生成图片..." : "输入消息... (Enter发送，Shift+Enter换行)"}
                         value={input}
                         onChange={handleTextareaChange}
                         onKeyDown={handleKeyDown}
-                        className="flex-1 min-h-[44px] max-h-[150px] resize-none"
+                        className="flex-1 min-h-[44px] max-h-[150px] resize-none transition-colors"
                         disabled={isLoading}
                         rows={1}
                     />
@@ -290,12 +441,15 @@ export function ChatPanel() {
                         type="submit"
                         size="icon"
                         disabled={isLoading || !input.trim()}
-                        className="shrink-0 h-11 w-11"
+                        className={cn(
+                            "shrink-0 h-11 w-11 transition-all border border-transparent",
+                            chatMode === 'image' && "bg-cyan-500/10 border-cyan-500/50 text-cyan-400 hover:bg-cyan-500/20 hover:border-cyan-400 shadow-[0_0_15px_rgba(34,211,238,0.2)]"
+                        )}
                     >
                         {isLoading ? (
                             <Loader2 className="size-5 animate-spin" />
                         ) : (
-                            <SendIcon className="size-5" />
+                            chatMode === 'image' ? <Sparkles className="size-5" /> : <SendIcon className="size-5" />
                         )}
                     </Button>
                 </form>
