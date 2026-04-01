@@ -134,7 +134,8 @@ export function ChatPanel() {
                 try {
                     const result = await generateImage(userMessage)
                     if (result.url) {
-                        addMessage('assistant', `![Generated Image](${result.url})`)
+                        // Store prompt in alt text for regeneration: ![PROMPT](URL)
+                        addMessage('assistant', `![${userMessage}](${result.url})`)
                     } else {
                         addMessage('assistant', '生成失败，请重试。')
                     }
@@ -242,7 +243,25 @@ export function ChatPanel() {
         <div className="flex h-full w-full flex-col bg-sidebar border-r overflow-hidden">
             {/* Header */}
             <div className="shrink-0 border-b p-4 font-semibold flex items-center justify-between">
-                <span>AI 导演</span>
+                <div className="flex items-center gap-2">
+                    <span>AI 导演</span>
+                    {/* Clear Button - Small gray button */}
+                    <Button
+                        variant="ghost"
+                        size="icon"
+                        onClick={() => {
+                            if (confirm('确定要清空所有数据吗？此操作不可撤销。')) {
+                                useAppStore.getState().clearAll()
+                            }
+                        }}
+                        className="h-6 w-6 text-zinc-500 hover:text-zinc-400 hover:bg-zinc-700/50"
+                        title="清空所有数据"
+                    >
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M3 6h18" /><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" /><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+                        </svg>
+                    </Button>
+                </div>
 
                 {/* Mode Toggle */}
                 <div className="flex items-center gap-1 bg-muted p-0.5 rounded-lg">
@@ -286,115 +305,145 @@ export function ChatPanel() {
                                 msg.role === "user" ? "justify-end" : "justify-start"
                             )}
                         >
-                            {msg.content.startsWith('![Generated Image]') ? (
-                                // Special rendering for generated images
-                                <div className="max-w-[55%] flex flex-col gap-2">
-                                    <div className="group relative rounded-xl overflow-hidden bg-muted aspect-square">
-                                        {/* Image */}
-                                        <img
-                                            src={msg.content.match(/\((.*?)\)/)?.[1]}
-                                            alt="Generated"
-                                            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                                        />
+                            {msg.content.startsWith('![') && msg.content.includes('](') ? (
+                                // Special rendering for generated images - format: ![prompt](url)
+                                (() => {
+                                    const match = msg.content.match(/!\[([^\]]*)\]\(([^)]+)\)/)
+                                    const prompt = match?.[1] || ''
+                                    const imageUrl = match?.[2] || ''
 
-                                        {/* Gradient Overlay */}
-                                        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                                    // Helper function to regenerate image
+                                    const handleRegenerate = async () => {
+                                        if (!prompt) return
+                                        setIsLoading(true)
+                                        try {
+                                            const result = await generateImage(prompt)
+                                            if (result.url) {
+                                                addMessage('assistant', `![${prompt}](${result.url})`)
+                                            }
+                                        } catch (err) {
+                                            console.error('Regenerate failed:', err)
+                                        } finally {
+                                            setIsLoading(false)
+                                        }
+                                    }
 
-                                        {/* Edit Button - Top Right */}
-                                        <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                                            <Button
-                                                variant="ghost"
-                                                size="icon"
-                                                onClick={() => {
-                                                    const imageUrl = msg.content.match(/\((.*?)\)/)?.[1]
-                                                    if (imageUrl) {
-                                                        setInput(imageUrl)
-                                                        setChatMode('image')
-                                                    }
-                                                }}
-                                                className="h-7 w-7 bg-black/40 hover:bg-black/60 text-white rounded-full backdrop-blur-sm"
-                                                title="编辑"
-                                            >
-                                                <Pencil className="size-3" />
-                                            </Button>
+                                    return (
+                                        <div className="max-w-[55%] flex flex-col gap-2">
+                                            <div className="group relative rounded-xl overflow-hidden bg-muted aspect-square">
+                                                {/* Image */}
+                                                <img
+                                                    src={imageUrl}
+                                                    alt="Generated"
+                                                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                                                />
+
+                                                {/* Gradient Overlay */}
+                                                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+
+                                                {/* Edit Button - Top Right */}
+                                                <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="icon"
+                                                        onClick={() => {
+                                                            setInput(prompt)
+                                                            setChatMode('image')
+                                                        }}
+                                                        className="h-7 w-7 bg-black/40 hover:bg-black/60 text-white rounded-full backdrop-blur-sm"
+                                                        title="编辑提示词"
+                                                    >
+                                                        <Pencil className="size-3" />
+                                                    </Button>
+                                                </div>
+
+                                                {/* Action Buttons - Left Center */}
+                                                <div className="absolute left-2 top-1/2 -translate-y-1/2 flex flex-col gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="icon"
+                                                        onClick={handleRegenerate}
+                                                        disabled={isLoading}
+                                                        className="h-6 w-6 bg-black/40 hover:bg-black/60 text-white rounded-full backdrop-blur-sm"
+                                                        title="重新生成"
+                                                    >
+                                                        <RefreshCw className={cn("size-3", isLoading && "animate-spin")} />
+                                                    </Button>
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="icon"
+                                                        className="h-6 w-6 bg-black/40 hover:bg-black/60 text-white rounded-full backdrop-blur-sm"
+                                                        title="局部重绘"
+                                                    >
+                                                        <Paintbrush className="size-3" />
+                                                    </Button>
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="icon"
+                                                        className="h-6 w-6 bg-black/40 hover:bg-black/60 text-white rounded-full backdrop-blur-sm"
+                                                        title="高清放大"
+                                                    >
+                                                        <ZoomIn className="size-3" />
+                                                    </Button>
+                                                </div>
+
+                                                {/* HD Badge - Bottom Right */}
+                                                <div className="absolute bottom-2 right-2 px-1.5 py-0.5 bg-black/60 text-white text-[10px] font-medium rounded backdrop-blur-sm">
+                                                    HD
+                                                </div>
+                                            </div>
+
+                                            {/* Bottom Action Buttons */}
+                                            <div className="flex items-center gap-2">
+                                                <Button
+                                                    variant="outline"
+                                                    size="sm"
+                                                    onClick={handleRegenerate}
+                                                    disabled={isLoading || !prompt}
+                                                    className="flex-1 h-8 text-xs font-medium border-zinc-700 hover:bg-zinc-800"
+                                                >
+                                                    <RefreshCw className={cn("size-3 mr-1.5", isLoading && "animate-spin")} />
+                                                    重新生成
+                                                </Button>
+                                                <Button
+                                                    size="sm"
+                                                    onClick={() => {
+                                                        if (!imageUrl) return
+                                                        const store = useAppStore.getState()
+                                                        const target = store.regenerationTarget
+
+                                                        // 优先更新触发重新生成的目标资产
+                                                        if (target) {
+                                                            if (target.type === 'subject') {
+                                                                store.updateSubject(target.id, { imageUrl })
+                                                            } else if (target.type === 'storyboard') {
+                                                                store.updateStoryboard(target.id, { imageUrl })
+                                                            }
+                                                            // 清除目标
+                                                            store.setRegenerationTarget(null)
+                                                            return
+                                                        }
+
+                                                        // 后备：查找第一个没有图片的资产
+                                                        const emptySubject = store.subjects.find(s => !s.imageUrl)
+                                                        if (emptySubject) {
+                                                            store.updateSubject(emptySubject.id, { imageUrl })
+                                                            return
+                                                        }
+                                                        const emptyStoryboard = store.storyboards.find(sb => !sb.imageUrl)
+                                                        if (emptyStoryboard) {
+                                                            store.updateStoryboard(emptyStoryboard.id, { imageUrl })
+                                                        }
+                                                    }}
+                                                    className="flex-1 h-8 text-xs font-medium bg-cyan-500/10 border border-cyan-500/50 text-cyan-400 hover:bg-cyan-500/20 hover:border-cyan-400"
+                                                >
+                                                    <Check className="size-3 mr-1.5" />
+                                                    应用
+                                                </Button>
+                                            </div>
                                         </div>
-
-                                        {/* Action Buttons - Left Center */}
-                                        <div className="absolute left-2 top-1/2 -translate-y-1/2 flex flex-col gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                                            <Button
-                                                variant="ghost"
-                                                size="icon"
-                                                onClick={() => setChatMode('image')}
-                                                className="h-6 w-6 bg-black/40 hover:bg-black/60 text-white rounded-full backdrop-blur-sm"
-                                                title="重新生成"
-                                            >
-                                                <RefreshCw className="size-3" />
-                                            </Button>
-                                            <Button
-                                                variant="ghost"
-                                                size="icon"
-                                                className="h-6 w-6 bg-black/40 hover:bg-black/60 text-white rounded-full backdrop-blur-sm"
-                                                title="局部重绘"
-                                            >
-                                                <Paintbrush className="size-3" />
-                                            </Button>
-                                            <Button
-                                                variant="ghost"
-                                                size="icon"
-                                                className="h-6 w-6 bg-black/40 hover:bg-black/60 text-white rounded-full backdrop-blur-sm"
-                                                title="高清放大"
-                                            >
-                                                <ZoomIn className="size-3" />
-                                            </Button>
-                                        </div>
-
-                                        {/* HD Badge - Bottom Right */}
-                                        <div className="absolute bottom-2 right-2 px-1.5 py-0.5 bg-black/60 text-white text-[10px] font-medium rounded backdrop-blur-sm">
-                                            HD
-                                        </div>
-                                    </div>
-
-                                    {/* Bottom Action Buttons */}
-                                    <div className="flex items-center gap-2">
-                                        <Button
-                                            variant="outline"
-                                            size="sm"
-                                            onClick={() => {
-                                                // Regenerate: switch to image mode to allow new generation
-                                                setChatMode('image')
-                                            }}
-                                            className="flex-1 h-8 text-xs font-medium border-zinc-700 hover:bg-zinc-800"
-                                        >
-                                            <RefreshCw className="size-3 mr-1.5" />
-                                            重新生成
-                                        </Button>
-                                        <Button
-                                            size="sm"
-                                            onClick={() => {
-                                                // Apply: Find the first subject/storyboard without image and update it
-                                                const imageUrl = msg.content.match(/\((.*?)\)/)?.[1]
-                                                if (!imageUrl) return
-
-                                                const store = useAppStore.getState()
-                                                // Try to find a subject without image
-                                                const emptySubject = store.subjects.find(s => !s.imageUrl)
-                                                if (emptySubject) {
-                                                    store.updateSubject(emptySubject.id, { imageUrl })
-                                                    return
-                                                }
-                                                // Try to find a storyboard without image
-                                                const emptyStoryboard = store.storyboards.find(sb => !sb.imageUrl)
-                                                if (emptyStoryboard) {
-                                                    store.updateStoryboard(emptyStoryboard.id, { imageUrl })
-                                                }
-                                            }}
-                                            className="flex-1 h-8 text-xs font-medium bg-cyan-500/10 border border-cyan-500/50 text-cyan-400 hover:bg-cyan-500/20 hover:border-cyan-400"
-                                        >
-                                            <Check className="size-3 mr-1.5" />
-                                            应用
-                                        </Button>
-                                    </div>
-                                </div>
+                                    )
+                                })()
                             ) : (
                                 <div
                                     className={cn(
@@ -422,10 +471,10 @@ export function ChatPanel() {
                     )}
                     <div ref={scrollRef} />
                 </div>
-            </ScrollArea>
+            </ScrollArea >
 
             {/* Input Area */}
-            <div className="shrink-0 border-t p-4 bg-background">
+            < div className="shrink-0 border-t p-4 bg-background" >
                 <form onSubmit={handleSubmit} className="flex items-end gap-2">
                     <Textarea
                         ref={textareaRef}
@@ -453,7 +502,7 @@ export function ChatPanel() {
                         )}
                     </Button>
                 </form>
-            </div>
-        </div>
+            </div >
+        </div >
     )
 }

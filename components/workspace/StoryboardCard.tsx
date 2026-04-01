@@ -1,19 +1,18 @@
 import * as React from "react"
-import { Pencil, RefreshCw, Paintbrush, ZoomIn, Loader2 } from "lucide-react"
+import { Pencil, RefreshCw, Paintbrush, ZoomIn } from "lucide-react"
 import { Storyboard, useAppStore } from "@/store/useAppStore"
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { generateImage } from "@/lib/api/image"
 
 interface StoryboardCardProps {
     storyboard: Storyboard
 }
 
 export function StoryboardCard({ storyboard }: StoryboardCardProps) {
-    const [isGenerating, setIsGenerating] = React.useState(false)
     const updateStoryboard = useAppStore((state) => state.updateStoryboard)
     const setChatInput = useAppStore((state) => state.setChatInput)
     const setChatMode = useAppStore((state) => state.setChatMode)
+    const setRegenerationTarget = useAppStore((state) => state.setRegenerationTarget)
     const hasImage = !!storyboard.imageUrl
 
     const handleEdit = (e: React.MouseEvent) => {
@@ -21,23 +20,16 @@ export function StoryboardCard({ storyboard }: StoryboardCardProps) {
         const prompt = `${storyboard.visualDescription}${storyboard.composition ? `, ${storyboard.composition}` : ''}${storyboard.cameraMovement ? `, ${storyboard.cameraMovement}` : ''}`
         setChatInput(prompt)
         setChatMode('image')
+        setRegenerationTarget({ type: 'storyboard', id: storyboard.id })
     }
 
-    const handleRegenerate = async (e: React.MouseEvent) => {
+    const handleRegenerate = (e: React.MouseEvent) => {
         e.stopPropagation()
-        if (isGenerating) return
-        setIsGenerating(true)
-        try {
-            const prompt = `${storyboard.visualDescription}${storyboard.composition ? `, ${storyboard.composition}` : ''}${storyboard.cameraMovement ? `, ${storyboard.cameraMovement}` : ''}`
-            const result = await generateImage(prompt)
-            if (result.url) {
-                updateStoryboard(storyboard.id, { imageUrl: result.url })
-            }
-        } catch (error) {
-            console.error("Failed to regenerate storyboard image:", error)
-        } finally {
-            setIsGenerating(false)
-        }
+        const prompt = `${storyboard.visualDescription}${storyboard.composition ? `, ${storyboard.composition}` : ''}${storyboard.cameraMovement ? `, ${storyboard.cameraMovement}` : ''}`
+        setChatInput(prompt)
+        setChatMode('image')
+        // 记录当前分镜为重新生成目标
+        setRegenerationTarget({ type: 'storyboard', id: storyboard.id })
     }
 
     return (
@@ -75,15 +67,10 @@ export function StoryboardCard({ storyboard }: StoryboardCardProps) {
                             variant="ghost"
                             size="icon"
                             onClick={handleRegenerate}
-                            disabled={isGenerating}
-                            className="h-8 w-8 bg-black/40 hover:bg-black/60 text-white rounded-full backdrop-blur-sm disabled:opacity-50"
+                            className="h-8 w-8 bg-black/40 hover:bg-black/60 text-white rounded-full backdrop-blur-sm"
                             title="重新生成"
                         >
-                            {isGenerating ? (
-                                <Loader2 className="size-3.5 animate-spin" />
-                            ) : (
-                                <RefreshCw className="size-3.5" />
-                            )}
+                            <RefreshCw className="size-3.5" />
                         </Button>
                         <Button
                             variant="ghost"

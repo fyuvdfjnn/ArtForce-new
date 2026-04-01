@@ -1,41 +1,33 @@
 "use client"
 
 import * as React from "react"
-import { Volume2, User, Package, Pencil, RefreshCw, Paintbrush, ZoomIn, Loader2 } from "lucide-react"
+import { Volume2, User, Package, Pencil, RefreshCw, Paintbrush, ZoomIn } from "lucide-react"
 import { Card } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Subject, useAppStore } from "@/store/useAppStore"
-import { generateImage } from "@/lib/api/image"
-import { cn } from "@/lib/utils"
 
 interface SubjectCardProps {
     subject: Subject
 }
 
 export function SubjectCard({ subject }: SubjectCardProps) {
-    const [isGenerating, setIsGenerating] = React.useState(false)
     const updateSubject = useAppStore((state) => state.updateSubject)
     const setChatInput = useAppStore((state) => state.setChatInput)
     const setChatMode = useAppStore((state) => state.setChatMode)
+    const setRegenerationTarget = useAppStore((state) => state.setRegenerationTarget)
 
     const handleEdit = () => {
         setChatInput(subject.description)
         setChatMode('image')
+        setRegenerationTarget({ type: 'subject', id: subject.id })
     }
 
-    const handleRegenerate = async () => {
-        if (isGenerating) return
-        setIsGenerating(true)
-        try {
-            const result = await generateImage(subject.description)
-            if (result.url) {
-                updateSubject(subject.id, { imageUrl: result.url })
-            }
-        } catch (error) {
-            console.error("Failed to regenerate subject image:", error)
-        } finally {
-            setIsGenerating(false)
-        }
+    const handleRegenerate = () => {
+        // 将提示词发送到聊天框并切换到生图模式
+        setChatInput(subject.description)
+        setChatMode('image')
+        // 记录当前资产为重新生成目标
+        setRegenerationTarget({ type: 'subject', id: subject.id })
     }
 
     return (
@@ -50,11 +42,7 @@ export function SubjectCard({ subject }: SubjectCardProps) {
                     />
                 ) : (
                     <div className="flex h-full w-full items-center justify-center bg-zinc-800 text-zinc-500">
-                        {isGenerating ? (
-                            <Loader2 className="size-12 animate-spin text-primary/50" />
-                        ) : (
-                            subject.type === 'character' ? <User className="size-12" /> : <Package className="size-12" />
-                        )}
+                        {subject.type === 'character' ? <User className="size-12" /> : <Package className="size-12" />}
                     </div>
                 )}
             </div>
@@ -81,15 +69,10 @@ export function SubjectCard({ subject }: SubjectCardProps) {
                     variant="ghost"
                     size="icon"
                     onClick={handleRegenerate}
-                    disabled={isGenerating}
-                    className="h-8 w-8 bg-black/40 hover:bg-black/60 text-white rounded-full backdrop-blur-sm disabled:opacity-50"
+                    className="h-8 w-8 bg-black/40 hover:bg-black/60 text-white rounded-full backdrop-blur-sm"
                     title="重新生成"
                 >
-                    {isGenerating ? (
-                        <Loader2 className="size-3.5 animate-spin" />
-                    ) : (
-                        <RefreshCw className="size-3.5" />
-                    )}
+                    <RefreshCw className="size-3.5" />
                 </Button>
                 <Button
                     variant="ghost"

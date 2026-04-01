@@ -37,13 +37,20 @@ export interface Storyboard {
     imageUrl?: string
 }
 
+// 记录触发重新生成的目标资产
+export interface RegenerationTarget {
+    type: 'subject' | 'storyboard'
+    id: string
+}
+
 interface AppState {
     messages: Message[]
     subjects: Subject[]
     scenes: Scene[]
     storyboards: Storyboard[]
     chatInput: string
-    chatMode: 'chat' | 'image' // Added chat mode
+    chatMode: 'chat' | 'image'
+    regenerationTarget: RegenerationTarget | null // 记录触发重新生成的资产
     addMessage: (role: Role, content: string) => void
     addSubject: (subject: Subject) => void
     addSubjects: (subjects: Subject[]) => void
@@ -57,6 +64,8 @@ interface AppState {
     updateStoryboard: (id: string, updates: Partial<Storyboard>) => void
     setChatInput: (input: string) => void
     setChatMode: (mode: 'chat' | 'image') => void
+    setRegenerationTarget: (target: RegenerationTarget | null) => void
+    clearAll: () => void // 清空所有数据
 }
 
 export const useAppStore = create<AppState>()(
@@ -75,6 +84,7 @@ export const useAppStore = create<AppState>()(
             storyboards: [],
             chatInput: "",
             chatMode: 'chat',
+            regenerationTarget: null,
             addMessage: (role, content) => set((state) => ({
                 messages: [...state.messages, { id: Date.now().toString(), role, content, timestamp: Date.now() }]
             })),
@@ -107,7 +117,6 @@ export const useAppStore = create<AppState>()(
                 let currentStoryboards = [...state.storyboards];
                 newStoryboards.forEach(ns => {
                     const normalizedSeq = String(ns.sequence).trim().replace(/\s+/g, '');
-                    // Filter out ALL existing ones with the same normalized sequence
                     currentStoryboards = currentStoryboards.filter(sb => String(sb.sequence).trim().replace(/\s+/g, '') !== normalizedSeq);
                     currentStoryboards.push(ns);
                 });
@@ -127,6 +136,23 @@ export const useAppStore = create<AppState>()(
             })),
             setChatInput: (chatInput) => set({ chatInput }),
             setChatMode: (chatMode) => set({ chatMode }),
+            setRegenerationTarget: (regenerationTarget) => set({ regenerationTarget }),
+            clearAll: () => set({
+                messages: [
+                    {
+                        id: '1',
+                        role: 'assistant',
+                        content: 'Hello! I am your AI Director. Please paste your novel plot or describe the story you want to create.',
+                        timestamp: 0
+                    }
+                ],
+                subjects: [],
+                scenes: [],
+                storyboards: [],
+                chatInput: "",
+                chatMode: 'chat',
+                regenerationTarget: null,
+            }),
         }),
         {
             name: 'artforce-storage',
